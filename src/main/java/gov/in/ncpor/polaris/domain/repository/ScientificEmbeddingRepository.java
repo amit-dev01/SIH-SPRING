@@ -2,6 +2,7 @@ package gov.in.ncpor.polaris.domain.repository;
 
 import gov.in.ncpor.polaris.domain.entity.ScientificEmbedding;
 import gov.in.ncpor.polaris.domain.enums.SourceType;
+import gov.in.ncpor.polaris.modules.embeddings.dto.ScientificEmbeddingMatch;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,35 +19,25 @@ public interface ScientificEmbeddingRepository extends JpaRepository<ScientificE
     List<ScientificEmbedding> findBySourceType(SourceType sourceType);
 
     /**
-     * Finds the nearest scientific embeddings to a given 768-dimensional query vector
-     * using PostgreSQL pgvector cosine distance operator (<=>) accelerated by HNSW index.
-     *
-     * @param queryVector String representation of query embedding in format "[0.12, 0.45, ...]"
-     * @param limit       Maximum number of nearest neighbors to return
-     * @return Ordered list of most similar scientific embeddings
+     * Finds top similar scientific embeddings using native pgvector cosine distance operator (<=>).
      */
     @Query(value = """
-            SELECT * FROM scientific_embeddings
-            ORDER BY embedding <=> CAST(:queryVector AS vector)
-            LIMIT :limit
+            SELECT id, source_type AS sourceType, source_id AS sourceId, title, content,
+                   metadata,
+                   (1 - (embedding <=> cast(:queryVector as vector))) AS similarity
+            FROM scientific_embeddings
+            WHERE (:filterSourceType IS NULL OR source_type = :filterSourceType)
+              AND (1 - (embedding <=> cast(:queryVector as vector))) > :threshold
+            ORDER BY embedding <=> cast(:queryVector as vector)
+            LIMIT :topK
             """, nativeQuery = true)
-    List<ScientificEmbedding> findNearestNeighbors(
+    List<ScientificEmbeddingMatch> findTopSimilar(
             @Param("queryVector") String queryVector,
-            @Param("limit") int limit
+            @Param("threshold") double threshold,
+            @Param("topK") int topK,
+            @Param("filterSourceType") String filterSourceType
     );
 
-    /**
-     * Filtered nearest neighbors search by source type (e.g. DATASET, EXPEDITION, PUBLICATION).
-     */
-    @Query(value = """
-            SELECT * FROM scientific_embeddings
-            WHERE source_type = :sourceType
-            ORDER BY embedding <=> CAST(:queryVector AS vector)
-            LIMIT :limit
-            """, nativeQuery = true)
-    List<ScientificEmbedding> findNearestNeighborsBySourceType(
-            @Param("queryVector") String queryVector,
-            @Param("sourceType") String sourceType,
-            @Param("limit") int limit
-    );
+    @Query("SELECT s.sourceType, COUNT(s) FROM ScientificEmbedding s GROUP BY s.sourceType")
+    List<Object[]> countGroupedBySourceType();
 }
