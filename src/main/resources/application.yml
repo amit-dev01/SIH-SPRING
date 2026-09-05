@@ -64,6 +64,20 @@ supabase:
       avatars: avatars
       banners: banners
 
+# S3 & Object Storage Service Configuration
+storage:
+  s3:
+    endpoint: ${S3_ENDPOINT:${supabase.url}/storage/v1/s3}
+    region: ${S3_REGION:ap-south-1}
+    access-key: ${S3_ACCESS_KEY:${supabase.service-role-key}}
+    secret-key: ${S3_SECRET_KEY:${supabase.service-role-key}}
+    cdn-base-url: ${CDN_BASE_URL:${supabase.url}/storage/v1/object/public}
+    path-style-access: ${S3_PATH_STYLE_ACCESS:true}
+  buckets:
+    media: ${STORAGE_BUCKET_MEDIA:polar-media}
+    publications: ${STORAGE_BUCKET_PUBLICATIONS:polar-publications}
+    datasets: ${STORAGE_BUCKET_DATASETS:polar-datasets}
+
 # Polaris AI Provider Configuration
 polaris:
   ai:
