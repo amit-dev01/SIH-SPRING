@@ -5,6 +5,9 @@ import gov.in.ncpor.polaris.domain.enums.DatasetFormat;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface DatasetRepository extends JpaRepository<Dataset, UUID> {
+public interface DatasetRepository extends JpaRepository<Dataset, UUID>, JpaSpecificationExecutor<Dataset> {
 
     Optional<Dataset> findByDoi(String doi);
 
@@ -22,7 +25,13 @@ public interface DatasetRepository extends JpaRepository<Dataset, UUID> {
 
     Page<Dataset> findByExpeditionId(UUID expeditionId, Pageable pageable);
 
+    long countByExpeditionId(UUID expeditionId);
+
     List<Dataset> findByFormat(DatasetFormat format);
 
     Page<Dataset> findByFormat(DatasetFormat format, Pageable pageable);
+
+    @Modifying
+    @Query("UPDATE Dataset d SET d.downloadCount = d.downloadCount + 1 WHERE d.id = :id")
+    void incrementDownloadCount(UUID id);
 }

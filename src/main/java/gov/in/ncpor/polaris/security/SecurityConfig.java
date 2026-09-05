@@ -69,60 +69,64 @@ public class SecurityConfig {
                                 "/api/auth/**"
                         ).permitAll()
 
-                        // 4. Public catalog GET endpoints
+                        // 4. Public catalog GET endpoints (dual-mounted /api/v1 and /api)
                         .requestMatchers(HttpMethod.GET,
-                                "/api/v1/expeditions/**",
-                                "/api/v1/media/**",
-                                "/api/v1/publications/**",
-                                "/api/v1/datasets/**",
-                                "/api/v1/map/**",
-                                "/api/v1/stations/**",
-                                "/api/v1/search/**",
-                                "/api/v1/knowledge/**",
-                                "/api/v1/glossary/**",
-                                "/api/v1/faqs/**",
-                                "/api/v1/stats/**",
-                                "/api/v1/vaani/**",
-                                "/api/v1/ask/**"
+                                "/api/v1/expeditions/**", "/api/expeditions/**",
+                                "/api/v1/media/**", "/api/media/**",
+                                "/api/v1/publications/**", "/api/publications/**",
+                                "/api/v1/datasets/**", "/api/datasets/**",
+                                "/api/v1/embeddings/**", "/api/embeddings/**",
+                                "/api/v1/map/**", "/api/map/**",
+                                "/api/v1/stations/**", "/api/stations/**",
+                                "/api/v1/search/**", "/api/search/**",
+                                "/api/v1/knowledge/**", "/api/knowledge/**",
+                                "/api/v1/glossary/**", "/api/glossary/**",
+                                "/api/v1/faqs/**", "/api/faqs/**",
+                                "/api/v1/stats/**", "/api/stats/**",
+                                "/api/v1/vaani/**", "/api/vaani/**",
+                                "/api/v1/ask/**", "/api/ask/**"
                         ).permitAll()
 
                         // 5. Public AI Assistant POST endpoints
                         .requestMatchers(HttpMethod.POST,
-                                "/api/v1/assistant",
-                                "/api/v1/ask"
+                                "/api/v1/assistant", "/api/assistant",
+                                "/api/v1/ask", "/api/ask"
                         ).permitAll()
 
                         // 6. Admin Only Actions (Approve, Reject, Publish, Schedule, Analytics)
                         .requestMatchers(
-                                "/api/v1/outreach/*/approve",
-                                "/api/v1/outreach/*/reject",
-                                "/api/v1/outreach/*/publish",
-                                "/api/v1/outreach/*/schedule",
-                                "/api/v1/analytics/**"
+                                "/api/v1/outreach/*/approve", "/api/outreach/*/approve",
+                                "/api/v1/outreach/*/reject", "/api/outreach/*/reject",
+                                "/api/v1/outreach/*/publish", "/api/outreach/*/publish",
+                                "/api/v1/outreach/*/schedule", "/api/outreach/*/schedule",
+                                "/api/v1/analytics/**", "/api/analytics/**"
                         ).hasRole("ADMIN")
 
                         // 7. Authenticated (ADMIN or RESEARCHER) for data mutations & outreach workflows
                         .requestMatchers(HttpMethod.POST,
-                                "/api/v1/expeditions/**",
-                                "/api/v1/media/**",
-                                "/api/v1/publications/**",
-                                "/api/v1/datasets/**"
+                                "/api/v1/expeditions/**", "/api/expeditions/**",
+                                "/api/v1/media/**", "/api/media/**",
+                                "/api/v1/publications/**", "/api/publications/**",
+                                "/api/v1/datasets/**", "/api/datasets/**",
+                                "/api/v1/embeddings/**", "/api/embeddings/**"
                         ).hasAnyRole("ADMIN", "RESEARCHER")
                         .requestMatchers(HttpMethod.PUT,
-                                "/api/v1/expeditions/**",
-                                "/api/v1/media/**",
-                                "/api/v1/publications/**",
-                                "/api/v1/datasets/**"
+                                "/api/v1/expeditions/**", "/api/expeditions/**",
+                                "/api/v1/media/**", "/api/media/**",
+                                "/api/v1/publications/**", "/api/publications/**",
+                                "/api/v1/datasets/**", "/api/datasets/**",
+                                "/api/v1/embeddings/**", "/api/embeddings/**"
                         ).hasAnyRole("ADMIN", "RESEARCHER")
                         .requestMatchers(HttpMethod.DELETE,
-                                "/api/v1/expeditions/**",
-                                "/api/v1/media/**",
-                                "/api/v1/publications/**",
-                                "/api/v1/datasets/**"
+                                "/api/v1/expeditions/**", "/api/expeditions/**",
+                                "/api/v1/media/**", "/api/media/**",
+                                "/api/v1/publications/**", "/api/publications/**",
+                                "/api/v1/datasets/**", "/api/datasets/**",
+                                "/api/v1/embeddings/**", "/api/embeddings/**"
                         ).hasAnyRole("ADMIN", "RESEARCHER")
                         .requestMatchers(
-                                "/api/v1/outreach/**",
-                                "/api/v1/workspace/**"
+                                "/api/v1/outreach/**", "/api/outreach/**",
+                                "/api/v1/workspace/**", "/api/workspace/**"
                         ).hasAnyRole("ADMIN", "RESEARCHER")
 
                         // 8. Any other endpoint requires authentication

@@ -18,6 +18,8 @@ public interface MediaRepository extends JpaRepository<Media, UUID>, JpaSpecific
 
     Page<Media> findByExpeditionId(UUID expeditionId, Pageable pageable);
 
+    long countByExpeditionId(UUID expeditionId);
+
     List<Media> findByType(MediaType type);
 
     Page<Media> findByType(MediaType type, Pageable pageable);
