@@ -88,10 +88,11 @@ public class SecurityConfig {
                                 "/api/v1/outreach/published", "/api/outreach/published"
                         ).permitAll()
 
-                        // 5. Public AI Assistant POST endpoints
+                        // 5. Public AI Assistant & Vaani POST endpoints
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/assistant", "/api/assistant",
-                                "/api/v1/ask", "/api/ask"
+                                "/api/v1/ask", "/api/ask",
+                                "/api/v1/vaani/**", "/api/vaani/**"
                         ).permitAll()
 
                         // 6. Admin Only Actions (Approve, Reject, Publish, Schedule, Analytics)
