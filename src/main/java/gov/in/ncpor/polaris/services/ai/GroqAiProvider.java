@@ -7,9 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.time.Duration;
 import java.util.List;
@@ -25,14 +26,20 @@ public class GroqAiProvider implements AiService {
     private static final Logger log = LoggerFactory.getLogger(GroqAiProvider.class);
 
     private final AiProperties aiProperties;
-    private final WebClient webClient;
+    private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final AtomicInteger keyIndex = new AtomicInteger(0);
 
     public GroqAiProvider(AiProperties aiProperties, ObjectMapper objectMapper) {
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
-        this.webClient = WebClient.builder()
+
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofSeconds(10));
+        requestFactory.setReadTimeout(Duration.ofSeconds(20));
+
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
                 .baseUrl(aiProperties.getGroq().getBaseUrl())
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
@@ -78,18 +85,17 @@ public class GroqAiProvider implements AiService {
             try {
                 log.info("Invoking Groq model '{}' using key index: {}", model, attempt);
 
-                String responseBody = webClient.post()
+                String responseBody = restClient.post()
                         .uri("/chat/completions")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + currentKey)
-                        .bodyValue(requestPayload)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(requestPayload)
                         .retrieve()
-                        .bodyToMono(String.class)
-                        .timeout(Duration.ofSeconds(20))
-                        .block();
+                        .body(String.class);
 
                 return extractContentFromResponse(responseBody);
 
-            } catch (WebClientResponseException e) {
+            } catch (RestClientResponseException e) {
                 int status = e.getStatusCode().value();
                 if (status == 429 || status == 401 || status == 403) {
                     log.warn("Groq API error (HTTP {}) with key. Rotating to next key...", status);

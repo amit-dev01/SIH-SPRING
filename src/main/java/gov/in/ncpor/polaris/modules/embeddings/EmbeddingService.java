@@ -18,10 +18,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -33,8 +34,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Service managing vector embeddings, RAG semantic search, pgvector querying,
- * and deterministic in-memory vector indexing.
+ * High-performance vector embeddings service.
+ * Supports 768-dimensional embeddings via Google Gemini with offline deterministic fallback,
+ * pgvector similarity search, and an ultra-fast in-memory fallback cache.
  */
 @Service
 public class EmbeddingService {
@@ -46,7 +48,7 @@ public class EmbeddingService {
     private final DatasetRepository datasetRepository;
     private final PublicationRepository publicationRepository;
     private final AiProperties aiProperties;
-    private final WebClient webClient;
+    private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
     // Ultra-fast in-memory fallback cache if pgvector extension is offline
@@ -72,7 +74,12 @@ public class EmbeddingService {
         this.publicationRepository = publicationRepository;
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
-        this.webClient = WebClient.builder()
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofSeconds(10));
+        requestFactory.setReadTimeout(Duration.ofSeconds(15));
+
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
                 .baseUrl(aiProperties.getGemini().getBaseUrl())
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
@@ -100,13 +107,12 @@ public class EmbeddingService {
 
                 String uri = String.format("/models/text-embedding-004:embedContent?key=%s", apiKey);
 
-                String responseBody = webClient.post()
+                String responseBody = restClient.post()
                         .uri(uri)
-                        .bodyValue(payload)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(payload)
                         .retrieve()
-                        .bodyToMono(String.class)
-                        .timeout(Duration.ofSeconds(10))
-                        .block();
+                        .body(String.class);
 
                 JsonNode root = objectMapper.readTree(responseBody);
                 JsonNode values = root.path("embedding").path("values");

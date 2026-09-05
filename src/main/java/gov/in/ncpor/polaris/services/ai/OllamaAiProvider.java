@@ -7,8 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.util.Map;
@@ -22,13 +23,19 @@ public class OllamaAiProvider implements AiService {
     private static final Logger log = LoggerFactory.getLogger(OllamaAiProvider.class);
 
     private final AiProperties aiProperties;
-    private final WebClient webClient;
+    private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
     public OllamaAiProvider(AiProperties aiProperties, ObjectMapper objectMapper) {
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
-        this.webClient = WebClient.builder()
+
+        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofSeconds(10));
+        requestFactory.setReadTimeout(Duration.ofSeconds(30));
+
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
                 .baseUrl(aiProperties.getOllama().getUrl())
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
@@ -57,13 +64,12 @@ public class OllamaAiProvider implements AiService {
         );
 
         try {
-            String responseBody = webClient.post()
+            String responseBody = restClient.post()
                     .uri("/api/generate")
-                    .bodyValue(payload)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(payload)
                     .retrieve()
-                    .bodyToMono(String.class)
-                    .timeout(Duration.ofSeconds(30))
-                    .block();
+                    .body(String.class);
 
             JsonNode root = objectMapper.readTree(responseBody);
             String text = root.path("response").asText();
