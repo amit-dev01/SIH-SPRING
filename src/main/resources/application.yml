@@ -1,0 +1,100 @@
+server:
+  port: ${PORT:3000}
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: polaris-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:polaris}?sslmode=require}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 20000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=10m
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+# Supabase Integration Configuration
+supabase:
+  url: ${SUPABASE_URL:https://example-supabase-id.supabase.co}
+  anon-key: ${SUPABASE_ANON_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy_anon}
+  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy_service}
+  jwt-secret: ${SUPABASE_JWT_SECRET:${JWT_SECRET:supersecretkeythatisatleast32byteslongforsecurity}}
+  storage:
+    endpoint: ${SUPABASE_STORAGE_ENDPOINT:${supabase.url}/storage/v1}
+    buckets:
+      expeditions: expeditions
+      publications: publications
+      galleries: galleries
+      datasets: datasets
+      avatars: avatars
+      banners: banners
+
+# Polaris AI Provider Configuration
+polaris:
+  ai:
+    provider: ${POLARIS_AI_PROVIDER:groq} # options: groq | gemini | ollama | mock
+    groq:
+      api-keys: ${GROQ_API_KEYS:gsk_placeholder_key} # comma-separated for auto-failover
+      model: ${GROQ_MODEL:qwen/qwen3.8-27b}
+      base-url: https://api.groq.com/openai/v1
+    gemini:
+      api-keys: ${GEMINI_API_KEYS:placeholder_gemini_key} # comma-separated for auto-failover
+      model: ${GEMINI_MODEL:gemini-1.5-flash}
+    ollama:
+      url: ${OLLAMA_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:llama3}
+
+# CORS Configuration
+cors:
+  allowed-origins: "*"
+  allowed-methods:
+    - GET
+    - POST
+    - PUT
+    - DELETE
+    - OPTIONS
+    - PATCH
+  allowed-headers: "*"
+  exposed-headers:
+    - Authorization
+    - Content-Disposition
+  max-age: 3600
+
+# SpringDoc OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
