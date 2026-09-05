@@ -1,0 +1,28 @@
+package gov.in.ncpor.polaris.domain.repository;
+
+import gov.in.ncpor.polaris.domain.entity.Dataset;
+import gov.in.ncpor.polaris.domain.enums.DatasetFormat;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface DatasetRepository extends JpaRepository<Dataset, UUID> {
+
+    Optional<Dataset> findByDoi(String doi);
+
+    boolean existsByDoi(String doi);
+
+    List<Dataset> findByExpeditionId(UUID expeditionId);
+
+    Page<Dataset> findByExpeditionId(UUID expeditionId, Pageable pageable);
+
+    List<Dataset> findByFormat(DatasetFormat format);
+
+    Page<Dataset> findByFormat(DatasetFormat format, Pageable pageable);
+}

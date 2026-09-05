@@ -38,6 +38,11 @@ spring:
     caffeine:
       spec: maximumSize=1000,expireAfterWrite=10m
 
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    baseline-on-migrate: true
+    baseline-version: 0
+
   servlet:
     multipart:
       max-file-size: 50MB

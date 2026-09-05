@@ -1,0 +1,31 @@
+package gov.in.ncpor.polaris.domain.repository;
+
+import gov.in.ncpor.polaris.domain.entity.Expedition;
+import gov.in.ncpor.polaris.domain.enums.ExpeditionStatus;
+import gov.in.ncpor.polaris.domain.enums.Region;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface ExpeditionRepository extends JpaRepository<Expedition, UUID> {
+
+    Optional<Expedition> findBySlug(String slug);
+
+    boolean existsBySlug(String slug);
+
+    List<Expedition> findByRegion(Region region);
+
+    List<Expedition> findByStatus(ExpeditionStatus status);
+
+    List<Expedition> findByRegionAndStatus(Region region, ExpeditionStatus status);
+
+    Page<Expedition> findByRegion(Region region, Pageable pageable);
+
+    Page<Expedition> findByStatus(ExpeditionStatus status, Pageable pageable);
+}
