@@ -4,5 +4,7 @@ public enum ContentStatus {
     DRAFT,
     APPROVED,
     REJECTED,
-    PUBLISHED
+    PUBLISHED,
+    SCHEDULED
 }
+

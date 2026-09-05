@@ -84,7 +84,8 @@ public class SecurityConfig {
                                 "/api/v1/faqs/**", "/api/faqs/**",
                                 "/api/v1/stats/**", "/api/stats/**",
                                 "/api/v1/vaani/**", "/api/vaani/**",
-                                "/api/v1/ask/**", "/api/ask/**"
+                                "/api/v1/ask/**", "/api/ask/**",
+                                "/api/v1/outreach/published", "/api/outreach/published"
                         ).permitAll()
 
                         // 5. Public AI Assistant POST endpoints

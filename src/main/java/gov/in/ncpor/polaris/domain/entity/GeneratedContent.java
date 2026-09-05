@@ -65,6 +65,9 @@ public class GeneratedContent extends BaseAuditableEntity {
     @JoinColumn(name = "created_by")
     private User createdBy;
 
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
     public GeneratedContent() {
     }
 
@@ -146,5 +149,13 @@ public class GeneratedContent extends BaseAuditableEntity {
 
     public void setCreatedBy(User createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
     }
 }
