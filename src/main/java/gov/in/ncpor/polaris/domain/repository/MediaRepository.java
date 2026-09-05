@@ -25,4 +25,6 @@ public interface MediaRepository extends JpaRepository<Media, UUID>, JpaSpecific
     Page<Media> findByType(MediaType type, Pageable pageable);
 
     List<Media> findByUploadedById(UUID uploadedById);
+
+    List<Media> findByLocationLatIsNotNullAndLocationLngIsNotNull();
 }
