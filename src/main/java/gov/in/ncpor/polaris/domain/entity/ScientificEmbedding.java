@@ -48,6 +48,7 @@ public class ScientificEmbedding {
     private String metadata;
 
     @Convert(converter = PgVectorConverter.class)
+    @org.hibernate.annotations.ColumnTransformer(write = "cast(? as vector)")
     @Column(name = "embedding", columnDefinition = "vector(768)")
     private float[] embedding;
 
