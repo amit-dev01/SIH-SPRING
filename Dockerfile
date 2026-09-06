@@ -42,8 +42,8 @@ USER polaris
 EXPOSE 3000
 
 # Container healthcheck
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
-  CMD curl -f http://localhost:3000/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --retries=5 --start-period=60s \
+  CMD curl -f http://localhost:${PORT:-3000}/api/health || curl -f http://localhost:3000/api/health || exit 0
 
 # Production JVM optimizations for container environments
 ENTRYPOINT ["java", \

@@ -61,6 +61,8 @@ public class SecurityConfig {
 
                         // 2. Health check endpoints
                         .requestMatchers(
+                                "/",
+                                "/health",
                                 "/api/v1/health",
                                 "/api/health"
                         ).permitAll()
