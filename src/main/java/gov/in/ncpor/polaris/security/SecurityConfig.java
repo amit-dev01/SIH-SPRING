@@ -78,6 +78,7 @@ public class SecurityConfig {
                                 "/api/v1/embeddings/**", "/api/embeddings/**",
                                 "/api/v1/map/**", "/api/map/**",
                                 "/api/v1/stations/**", "/api/stations/**",
+                                "/api/v1/search", "/api/search",
                                 "/api/v1/search/**", "/api/search/**",
                                 "/api/v1/knowledge", "/api/knowledge",
                                 "/api/v1/knowledge/**", "/api/knowledge/**",

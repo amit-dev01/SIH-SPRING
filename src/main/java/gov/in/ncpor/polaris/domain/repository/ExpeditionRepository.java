@@ -7,6 +7,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,4 +33,14 @@ public interface ExpeditionRepository extends JpaRepository<Expedition, UUID>, J
     Page<Expedition> findByStatus(ExpeditionStatus status, Pageable pageable);
 
     long countByStatus(ExpeditionStatus status);
+
+    @Query("SELECT e FROM Expedition e WHERE " +
+           "LOWER(e.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(e.description, '')) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(e.summary, '')) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(CAST(e.region AS string)) LIKE LOWER(CONCAT('%', :query, '%'))")
+    Page<Expedition> searchExpeditions(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
+
+    @Query("SELECT e.title FROM Expedition e WHERE LOWER(e.title) LIKE LOWER(CONCAT(:prefix, '%')) ORDER BY e.title ASC")
+    List<String> findTopTitleSuggestions(@org.springframework.data.repository.query.Param("prefix") String prefix, Pageable pageable);
 }

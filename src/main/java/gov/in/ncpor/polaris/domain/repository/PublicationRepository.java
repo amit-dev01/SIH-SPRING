@@ -34,4 +34,14 @@ public interface PublicationRepository extends JpaRepository<Publication, UUID>,
     @Query("SELECT p.expedition.region, COUNT(p) FROM Publication p " +
            "WHERE p.expedition IS NOT NULL GROUP BY p.expedition.region")
     List<Object[]> countPublicationsByRegion();
+
+    @Query("SELECT DISTINCT p FROM Publication p LEFT JOIN p.authors a WHERE " +
+           "LOWER(p.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(p.abstractText, '')) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(p.journal, '')) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(a, '')) LIKE LOWER(CONCAT('%', :query, '%'))")
+    Page<Publication> searchPublications(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
+
+    @Query("SELECT p.title FROM Publication p WHERE LOWER(p.title) LIKE LOWER(CONCAT(:prefix, '%')) ORDER BY p.title ASC")
+    List<String> findTopTitleSuggestions(@org.springframework.data.repository.query.Param("prefix") String prefix, Pageable pageable);
 }

@@ -37,4 +37,9 @@ public interface DatasetRepository extends JpaRepository<Dataset, UUID>, JpaSpec
 
     @Query("SELECT COALESCE(SUM(d.downloadCount), 0) FROM Dataset d")
     long sumDownloadCount();
+
+    @Query("SELECT d FROM Dataset d WHERE " +
+           "LOWER(d.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(d.description, '')) LIKE LOWER(CONCAT('%', :query, '%'))")
+    Page<Dataset> searchDatasets(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
 }

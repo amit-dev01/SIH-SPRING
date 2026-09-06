@@ -27,4 +27,9 @@ public interface MediaRepository extends JpaRepository<Media, UUID>, JpaSpecific
     List<Media> findByUploadedById(UUID uploadedById);
 
     List<Media> findByLocationLatIsNotNullAndLocationLngIsNotNull();
+
+    @org.springframework.data.jpa.repository.Query("SELECT m FROM Media m WHERE " +
+           "LOWER(m.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+           "LOWER(COALESCE(m.description, '')) LIKE LOWER(CONCAT('%', :query, '%'))")
+    Page<Media> searchMedia(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
 }
