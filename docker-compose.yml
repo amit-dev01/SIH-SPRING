@@ -46,9 +46,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
       DATABASE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-polaris}?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:-supersecretkeythatisatleast32byteslongforsecurity}
-      POLARIS_AI_PROVIDER: ${POLARIS_AI_PROVIDER:-mock}
-      GROQ_API_KEYS: ${GROQ_API_KEYS:-}
-      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
+      POLARIS_AI_PROVIDER: ${AI_PROVIDER:-groq}
+      GROQ_API_KEYS: ${GROQ_API_KEY:-${GROQ_API_KEYS:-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}}
+      GEMINI_API_KEYS: ${GEMINI_API_KEY:-${GEMINI_API_KEYS:-AQ.Ab8RN6Je7yKej0GUUFPlaaMMk9EBgLEJFBMvMkoWhZc1UknTuw}}
+      SUPABASE_URL: ${SUPABASE_URL:-https://aqlvjzzdkslcvmwngolh.supabase.co}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxbHZqenpka3NsY3Ztd25nb2xoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxNTg0MjYsImV4cCI6MjEwMzczNDQyNn0.oEvrDsI-uPd5x3lmMA1Y4AZbXQ3aq7d0nKTaW66JPdQ}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxbHZqenpka3NsY3Ztd25nb2xoIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4ODE1ODQyNiwiZXhwIjoyMTAzNzM0NDI2fQ.KsQPVRsQ1jfqvOTbpkXXd2XwWML-ocpeNrqL-bdb5k8}
     depends_on:
       postgres:
         condition: service_healthy

@@ -3,10 +3,9 @@ server:
 
 spring:
   datasource:
-    # Development profile defaults to local postgres or development Supabase pooler
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/polaris_dev}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: ${DATABASE_URL:jdbc:postgresql://${DB_HOST:ep-late-lab-b3fw2n18-pooler.c-4.ap-southeast-1.aws.neon.tech}:${DB_PORT:5432}/${DB_NAME:neondb}?sslmode=require}
+    username: ${DB_USER:neondb_owner}
+    password: ${DB_PASSWORD:npg_8Ce1cNjfFsxb}
 
   jpa:
     hibernate:
@@ -25,12 +24,12 @@ logging:
 
 polaris:
   ai:
-    provider: ${POLARIS_AI_PROVIDER:groq}
+    provider: ${AI_PROVIDER:${POLARIS_AI_PROVIDER:groq}}
     groq:
-      api-keys: ${GROQ_API_KEYS:gsk_dev_key}
-      model: qwen/qwen3.8-27b
+      api-keys: ${GROQ_API_KEY:${GROQ_API_KEYS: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}}
+      model: ${GROQ_MODEL:qwen/qwen3.8-27b}
     gemini:
-      api-keys: ${GEMINI_API_KEYS:gemini_dev_key}
-      model: gemini-1.5-flash
+      api-keys: ${GEMINI_API_KEY:${GEMINI_API_KEYS:AQ.Ab8RN6Je7yKej0GUUFPlaaMMk9EBgLEJFBMvMkoWhZc1UknTuw}}
+      model: ${GEMINI_MODEL:gemini-3.6-flash}
     ollama:
       url: http://localhost:11434
