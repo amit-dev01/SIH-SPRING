@@ -32,4 +32,7 @@ public interface MediaRepository extends JpaRepository<Media, UUID>, JpaSpecific
            "LOWER(m.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
            "LOWER(COALESCE(m.description, '')) LIKE LOWER(CONCAT('%', :query, '%'))")
     Page<Media> searchMedia(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COALESCE(SUM(m.fileSize), 0) FROM Media m")
+    long sumFileSize();
 }

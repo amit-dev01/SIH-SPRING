@@ -51,7 +51,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 1. Public API & Documentation
                         .requestMatchers(
+                                "/v3/api-docs",
                                 "/v3/api-docs/**",
+                                "/api-docs",
                                 "/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
@@ -88,6 +90,9 @@ public class SecurityConfig {
                                 "/api/v1/faqs/**", "/api/faqs/**",
                                 "/api/v1/stats", "/api/stats",
                                 "/api/v1/stats/**", "/api/stats/**",
+                                "/api/v1/analytics/popular", "/api/analytics/popular",
+                                "/api/v1/analytics/timeline", "/api/analytics/timeline",
+                                "/api/v1/analytics/content-calendar", "/api/analytics/content-calendar",
                                 "/api/v1/vaani/**", "/api/vaani/**",
                                 "/api/v1/ask/**", "/api/ask/**",
                                 "/api/v1/outreach/published", "/api/outreach/published"
@@ -132,9 +137,11 @@ public class SecurityConfig {
                                 "/api/v1/embeddings/**", "/api/embeddings/**"
                         ).hasAnyRole("ADMIN", "RESEARCHER")
                         .requestMatchers(
-                                "/api/v1/outreach/**", "/api/outreach/**",
-                                "/api/v1/workspace/**", "/api/workspace/**"
+                                "/api/v1/outreach/**", "/api/outreach/**"
                         ).hasAnyRole("ADMIN", "RESEARCHER")
+                        .requestMatchers(
+                                "/api/v1/workspace/**", "/api/workspace/**"
+                        ).authenticated()
 
                         // 8. Any other endpoint requires authentication
                         .anyRequest().authenticated()

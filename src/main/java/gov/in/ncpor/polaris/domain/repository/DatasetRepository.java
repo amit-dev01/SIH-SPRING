@@ -42,4 +42,7 @@ public interface DatasetRepository extends JpaRepository<Dataset, UUID>, JpaSpec
            "LOWER(d.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
            "LOWER(COALESCE(d.description, '')) LIKE LOWER(CONCAT('%', :query, '%'))")
     Page<Dataset> searchDatasets(@org.springframework.data.repository.query.Param("query") String query, Pageable pageable);
+
+    @Query("SELECT COALESCE(SUM(d.fileSize), 0) FROM Dataset d")
+    long sumFileSize();
 }

@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 15 Database with native pgvector extension for RAG embeddings
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: polaris-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${DB_NAME:-polaris}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-polaris}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - polaris-network
+
+  # ---------------------------------------------------------------------------
+  # Spring Boot 3.3 Backend API Service (Eclipse Temurin 21 JRE)
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: polaris-backend
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-polaris}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-polaris}?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:-supersecretkeythatisatleast32byteslongforsecurity}
+      POLARIS_AI_PROVIDER: ${POLARIS_AI_PROVIDER:-mock}
+      GROQ_API_KEYS: ${GROQ_API_KEYS:-}
+      GEMINI_API_KEYS: ${GEMINI_API_KEYS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - polaris-network
+
+volumes:
+  postgres_data:
+    name: polaris_postgres_data
+
+networks:
+  polaris-network:
+    name: polaris_network
+    driver: bridge

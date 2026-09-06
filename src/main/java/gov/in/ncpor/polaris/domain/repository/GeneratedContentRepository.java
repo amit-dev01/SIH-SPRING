@@ -32,5 +32,9 @@ public interface GeneratedContentRepository extends JpaRepository<GeneratedConte
     List<GeneratedContent> findBySourceTypeAndSourceId(SourceType sourceType, UUID sourceId);
 
     Page<GeneratedContent> findBySourceTypeAndSourceId(SourceType sourceType, UUID sourceId, Pageable pageable);
+
+    long countByStatus(ContentStatus status);
+
+    long countByPlatform(SocialPlatform platform);
 }
 
