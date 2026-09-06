@@ -29,4 +29,6 @@ public interface ExpeditionRepository extends JpaRepository<Expedition, UUID>, J
     Page<Expedition> findByRegion(Region region, Pageable pageable);
 
     Page<Expedition> findByStatus(ExpeditionStatus status, Pageable pageable);
+
+    long countByStatus(ExpeditionStatus status);
 }

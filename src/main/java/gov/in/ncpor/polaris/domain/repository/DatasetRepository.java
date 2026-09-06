@@ -34,4 +34,7 @@ public interface DatasetRepository extends JpaRepository<Dataset, UUID>, JpaSpec
     @Modifying
     @Query("UPDATE Dataset d SET d.downloadCount = d.downloadCount + 1 WHERE d.id = :id")
     void incrementDownloadCount(UUID id);
+
+    @Query("SELECT COALESCE(SUM(d.downloadCount), 0) FROM Dataset d")
+    long sumDownloadCount();
 }
